@@ -1,60 +1,78 @@
-# Product Catalog API (Microsserviços com Java)
+# Product Catalog API
 
-Este projeto é um laboratório prático para o desenvolvimento de um **Microsserviço de Catálogo de Produtos**. O foco principal é aplicar padrões de arquitetura modernos, garantindo que o sistema seja escalável, testável e fácil de manter.
+Microsserviço de catálogo de produtos construído com Spring Boot, organizado em Clean Architecture com conceitos de DDD. Publica eventos no RabbitMQ a cada criação ou alteração de preço e usa Redis como cache das consultas por ID.
 
-## Objetivo do Projeto
-O intuito é aprender e praticar a construção de microsserviços do zero, utilizando **Java** e **Spring Boot**, aplicando conceitos de **Clean Architecture** e **DDD (Domain-Driven Design)**, além de comunicação assíncrona com **RabbitMQ**.
+## Stack
 
----
+- Java 17 e Spring Boot 3.2
+- Spring Data JPA, PostgreSQL e Flyway
+- RabbitMQ (eventos de domínio)
+- Redis (cache)
+- Spring Security (HTTP Basic para operações administrativas)
+- Bean Validation e respostas de erro no padrão RFC 7807 (`ProblemDetail`)
+- JUnit 5, Mockito e AssertJ
 
-## Tecnologias e Ferramentas
-*   **Linguagem:** Java 17
-*   **Framework:** Spring Boot 3.x
-*   **Persistência:** Spring Data JPA / PostgreSQL
-*   **Mensageria:** RabbitMQ (Comunicação entre microsserviços)
-*   **Cache:** Redis (Performance em consultas de catálogo)
-*   **Migrações:** Flyway (Versionamento de banco de dados)
-*   **Containers:** Docker & Docker Compose
-*   **Arquitetura:** Clean Architecture / DDD
+## Arquitetura
 
----
+```
+src/main/java/br/com/catalogo
+├── domain           # entidades, value objects (Preco, UnidadeManutencaoEstoque) e porta do repositório
+├── application      # casos de uso e DTOs
+├── infrastructure   # JPA, RabbitMQ, Redis e segurança
+└── interfaces/rest  # controllers e tratamento de erros
+```
 
-## Estrutura de Pastas e Arquitetura
-O projeto está organizado para separar as regras de negócio das tecnologias externas:
+O domínio não depende de framework de persistência: a interface `ProdutoRepository` fica no domínio e é implementada por um adapter JPA na infraestrutura.
 
-- `domain/`: O coração do projeto. Contém as entidades de negócio (`Produto`, `Categoria`), objetos de valor (`Preco`, `SKU`) e as interfaces de repositório. Não depende de frameworks.
-- `application/`: Camada que orquestra os casos de uso (Ex: Criar Produto, Atualizar Preço).
-- `infrastructure/`: Detalhes técnicos e implementações (Conexão com Banco, RabbitMQ, Redis, Segurança).
-- `interfaces/`: Pontos de entrada do sistema (Controllers REST para comunicação com o Front-end/Mobile).
+## Eventos publicados
 
----
+Exchange `catalogo.exchange` (topic):
 
-## 🚀 Como rodar o projeto (Em desenvolvimento)
+| Routing key | Fila | Quando |
+|---|---|---|
+| `produto.evento.criado` | `produto.criado.v1` | Produto cadastrado |
+| `produto.evento.preco-atualizado` | `produto.preco-atualizado.v1` | Preço alterado |
 
-### Pré-requisitos
-- Docker instalado
-- JDK 17 ou superior
-- Maven
+## Endpoints
 
-### Passos para subir a infraestrutura
-Este projeto utiliza Docker Compose para subir o banco de dados e o broker de mensagens:
+| Método | Caminho | Acesso |
+|---|---|---|
+| GET | `/v1/produtos?page=0&size=10` | Público |
+| GET | `/v1/produtos/{id}` | Público (com cache) |
+| POST | `/v1/produtos` | ADMIN |
+| PATCH | `/v1/produtos/{id}/preco?valor=89.90&moeda=BRL` | ADMIN |
+| DELETE | `/v1/produtos/{id}` | ADMIN (inativação lógica) |
 
-bash
-docker-compose up -d
+Exemplo de cadastro (usuário e senha padrão de desenvolvimento):
 
+```bash
+curl -u admin:admin -X POST http://localhost:8080/v1/produtos \
+  -H "Content-Type: application/json" \
+  -d '{"nome":"Teclado mecânico","preco":349.90,"moeda":"BRL","unidadeManutencaoEstoque":"TEC-001"}'
+```
 
-Serviços iniciados:
-- **PostgreSQL:** Porta 5432
-- **RabbitMQ:** Porta 5672 (Interface de Gerenciamento: 15672)
-- **Redis:** Porta 6379
+## Como executar
 
----
+Pré-requisitos: JDK 17, Maven e Docker.
 
-## Roadmap de Aprendizado
-- [x] Configuração inicial e estrutura de pastas.
-- [x] Modelagem do Domínio e Value Objects.
-- [x] Implementação da Persistência (JPA/Adapter).
-- [x] Implementação dos Casos de Uso (Use Cases).
-- [x] Integração com RabbitMQ (Publicação de Eventos).
-- [x] Exposição de API REST e Documentação.
+```bash
+docker compose up -d     # PostgreSQL, RabbitMQ e Redis
+mvn spring-boot:run
+```
 
+O schema é criado pelo Flyway na primeira execução. Painel do RabbitMQ: `http://localhost:15672`.
+
+Testes:
+
+```bash
+mvn test
+```
+
+## Configuração
+
+| Variável | Padrão |
+|---|---|
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/catalog_db` / `user` / `password` |
+| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` |
+| `RABBITMQ_HOST` / `RABBITMQ_USER` / `RABBITMQ_PASSWORD` | `localhost` / `guest` / `guest` |
+| `ADMIN_USER` / `ADMIN_PASSWORD` | `admin` / `admin` |

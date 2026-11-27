@@ -15,10 +15,14 @@ public class RabbitMQPublisher {
     }
 
     public void publicarProdutoCriado(ProdutoResponse produto) {
-        rabbitTemplate.convertAndSend(
-            RabbitMQConfig.EXCHANGE_CATALOGO, 
-            "produto.evento.criado", 
-            produto
-        );
+        publicar(RabbitMQConfig.ROUTING_KEY_PRODUTO_CRIADO, produto);
+    }
+
+    public void publicarPrecoAtualizado(ProdutoResponse produto) {
+        publicar(RabbitMQConfig.ROUTING_KEY_PRECO_ATUALIZADO, produto);
+    }
+
+    private void publicar(String routingKey, ProdutoResponse produto) {
+        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_CATALOGO, routingKey, produto);
     }
 }

@@ -11,7 +11,6 @@ public class Marca {
         this.nome = nome;
     }
 
-    // Getters e Setters
     public UUID getId() { return id; }
     public String getNome() { return nome; }
 

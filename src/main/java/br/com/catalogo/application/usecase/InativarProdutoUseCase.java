@@ -23,7 +23,7 @@ public class InativarProdutoUseCase {
         Produto produto = produtoRepository.buscarPorId(id)
                 .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
 
-        produto.setAtivo(false);
+        produto.inativar();
         produtoRepository.salvar(produto);
     }
 }

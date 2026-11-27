@@ -44,10 +44,10 @@ public class ProdutoPersistenceMapper {
             entidade.getDescricao(),
             new Preco(entidade.getPrecoValor(), entidade.getPrecoMoeda()),
             new UnidadeManutencaoEstoque(entidade.getUnidadeManutencaoEstoque()),
-            null, // Categoria e Marca
+            null,
             null,
             entidade.isAtivo()
         );
     }
-    
 }
+

@@ -13,7 +13,6 @@ public class Categoria {
         this.ativo = ativo;
     }
 
-    // Getters e Setters
     public UUID getId() { return id; }
     public String getNome() { return nome; }
     public boolean isAtivo() { return ativo; }

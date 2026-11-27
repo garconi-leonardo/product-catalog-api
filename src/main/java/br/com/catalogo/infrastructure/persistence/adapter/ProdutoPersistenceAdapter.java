@@ -36,13 +36,10 @@ public class ProdutoPersistenceAdapter implements ProdutoRepository {
         return jpaRepository.findById(id)
                 .map(mapper::paraDominio);
     }
-    
+
     @Override
     public Page<Produto> listarTodos(Pageable pageable) {
-        //Busca a página de entidades do banco
-        return jpaRepository.findAll(pageable)
-                //Converte cada ProdutoEntity para Produto usando o mapper
-                .map(mapper::paraDominio);
+        return jpaRepository.findAll(pageable).map(mapper::paraDominio);
     }
 
     @Override

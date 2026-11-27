@@ -5,5 +5,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface JpaProdutoRepository extends JpaRepository<ProdutoEntity, UUID> {
-    // métodos de busca
 }

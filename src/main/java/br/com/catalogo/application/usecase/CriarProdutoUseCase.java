@@ -8,6 +8,8 @@ import br.com.catalogo.domain.model.UnidadeManutencaoEstoque;
 import br.com.catalogo.domain.repository.ProdutoRepository;
 import br.com.catalogo.infrastructure.messaging.RabbitMQPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.UUID;
 
 @Service
@@ -21,30 +23,20 @@ public class CriarProdutoUseCase {
         this.publisher = publisher;
     }
 
+    @Transactional
     public ProdutoResponse executar(ProdutoRequest request) {
-    	// Transforma o DTO em Objeto de Domínio
         Produto novoProduto = new Produto(
-            UUID.randomUUID(),
-            request.nome(),
-            request.descricao(),
-            new Preco(request.preco(), request.moeda()),
-            new UnidadeManutencaoEstoque(request.unidadeManutencaoEstoque()),
-            null, null, true
+                UUID.randomUUID(),
+                request.nome(),
+                request.descricao(),
+                new Preco(request.preco(), request.moeda()),
+                new UnidadeManutencaoEstoque(request.unidadeManutencaoEstoque()),
+                null,
+                null,
+                true
         );
 
-        // Salva através da interface do domínio que o Adapter implementa
-        Produto produtoSalvo = produtoRepository.salvar(novoProduto);
-
-        // Retorna o DTO de resposta
-        ProdutoResponse response = new ProdutoResponse(
-            produtoSalvo.getId(),
-            produtoSalvo.getNome(),
-            produtoSalvo.getPreco().valor(),
-            produtoSalvo.getPreco().moeda(),
-            produtoSalvo.getUnidadeManutencaoEstoque().codigo(),
-            produtoSalvo.isAtivo()
-        );
-
+        ProdutoResponse response = ProdutoResponse.de(produtoRepository.salvar(novoProduto));
         publisher.publicarProdutoCriado(response);
         return response;
     }

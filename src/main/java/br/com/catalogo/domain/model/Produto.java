@@ -1,10 +1,5 @@
 package br.com.catalogo.domain.model;
 
-import br.com.catalogo.domain.model.Preco;
-import br.com.catalogo.domain.model.Categoria;
-import br.com.catalogo.domain.model.Marca;
-import br.com.catalogo.domain.model.UnidadeManutencaoEstoque;
-
 import java.util.UUID;
 
 public class Produto {
@@ -29,7 +24,14 @@ public class Produto {
     }
 
     public void atualizarPreco(Preco novoPreco) {
+        if (novoPreco == null) {
+            throw new IllegalArgumentException("O preço é obrigatório");
+        }
         this.preco = novoPreco;
+    }
+
+    public void inativar() {
+        this.ativo = false;
     }
 
 	public UUID getId() {
@@ -94,5 +96,6 @@ public class Produto {
 
 	public void setAtivo(boolean ativo) {
 		this.ativo = ativo;
-	}    
+	}
 }
+

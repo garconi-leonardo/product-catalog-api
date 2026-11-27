@@ -1,27 +1,43 @@
 spring:
+  application:
+    name: product-catalog-api
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/catalog_db
-    username: user
-    password: password
-    driver-class-name: org.postgresql.Driver
-  
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/catalog_db}
+    username: ${DB_USER:user}
+    password: ${DB_PASSWORD:password}
+
   jpa:
+    open-in-view: false
     hibernate:
-        # Usei 'create' para apagar tudo e recriar novamente a cada execução
-      ddl-auto: create # validate: Flyway cuida da estrutura, o Hibernate só valida
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-     # Configuração do Redis
-  data:
-    redis:
-      host: localhost
-      port: 6379
-  cache:
-    type: redis     
+      ddl-auto: validate
 
   flyway:
-  # Desativei o Flyway para evitar conflitos de checksum
-    enabled: FALSE
+    enabled: true
     locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  cache:
+    type: redis
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+app:
+  security:
+    admin:
+      usuario: ${ADMIN_USER:admin}
+      senha: ${ADMIN_PASSWORD:admin}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
